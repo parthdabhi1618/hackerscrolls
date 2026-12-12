@@ -1,10 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { LiquidGlass } from 'simple-liquid-glass'
 import type { FeedId, ThemeMode, WallId } from '../types'
 import { feedDef } from '../types'
 import { usePrefs } from '../hooks/PrefsContext'
-import { usePrefersReducedMotion, usePrefersReducedTransparency } from '../hooks/useMediaQuery'
-import { useResolvedTheme } from '../hooks/useTheme'
 import { DEFAULT_PREFS, visibleFeeds } from '../lib/prefs'
 import { WALLS } from '../lib/walls'
 import { deleteCustomWall, getCustomWall, onCustomWallChange, setCustomWall } from '../lib/wallStore'
@@ -216,18 +213,13 @@ function PrefsBody() {
       <section className="pref-section">
         <h2 className="pref-section-h2">Background</h2>
         <div role="radiogroup" aria-label="Background wallpaper" className="wall-grid">
-          {WALLS.slice(0, 4).map((wall) => (
+          {WALLS.slice(0, 5).map((wall) => (
             <WallTile key={wall.id} wallId={wall.id} name={wall.name} thumb={wall.src} />
           ))}
-          <WallTile
-            wallId="custom"
-            name="Custom"
-            thumb={customUrl ?? undefined}
-            disabled={!customUrl}
-            dashed={!customUrl}
-            title={customUrl ? undefined : 'Upload an image below first'}
-          />
           <WallTile wallId="plain" name="Ink" />
+          {customUrl ? (
+            <WallTile wallId="custom" name="Custom" thumb={customUrl} />
+          ) : null}
         </div>
         <div className="wall-actions">
           <button
@@ -310,49 +302,14 @@ function WallTile({
   )
 }
 
-/** Settings — a lightweight control panel on a glass sheet. */
+/** Settings — a lightweight control panel. */
 export function SettingsPage() {
-  const reducedMotion = usePrefersReducedMotion()
-  const reducedTransparency = usePrefersReducedTransparency()
-  const theme = useResolvedTheme()
-  const backdropRef = useRef<HTMLDivElement | null>(null)
-
   return (
     <section className="settings-wrap" aria-label="Settings">
       <h1 className="settings-h1">Settings</h1>
-      <p className="settings-intro">
-        Choose which feeds appear in the navigation, put them in your preferred order, pick the one
-        that opens first, set the backdrop the glass sits on, and switch between light and dark.
-      </p>
-
-      {reducedTransparency || reducedMotion ? (
-        <section className="pref-section settings-panel">
-          <PrefsBody />
-        </section>
-      ) : (
-        <div className="settings-glass-wrap">
-          <div ref={backdropRef} className="settings-aurora" aria-hidden="true" />
-          <LiquidGlass
-            className="settings-glass"
-            radius={18}
-            lens="shift"
-            angle={-30}
-            lensStrength={0.8}
-            scale={130}
-            saturation={116}
-            frost={0.14}
-            glassColor={theme === 'light' ? 'rgba(255, 255, 255, 0.38)' : 'rgba(30, 36, 46, 0.6)'}
-            alpha={0.9}
-            borderColor={theme === 'light' ? 'rgba(255, 255, 255, 0.65)' : 'rgba(255, 255, 255, 0.16)'}
-            backdropRef={backdropRef}
-            style={{ width: '100%', minHeight: 560, display: 'block', marginTop: 34 }}
-          >
-            <div className="settings-glass-inner">
-              <PrefsBody />
-            </div>
-          </LiquidGlass>
-        </div>
-      )}
+      <section className="pref-section settings-panel">
+        <PrefsBody />
+      </section>
     </section>
   )
 }

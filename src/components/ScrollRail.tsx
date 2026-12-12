@@ -19,14 +19,16 @@ export function ScrollRail() {
     const update = () => {
       raf = 0
       const doc = document.documentElement
-      const total = doc.scrollHeight - window.innerHeight
+      // match the rail's dvh-based height: use the visual viewport height
+      // (falls back to the layout viewport height where unavailable)
+      const viewH = window.visualViewport?.height ?? window.innerHeight
+      const total = doc.scrollHeight - viewH
       const scrollable = total > 24
       rail.classList.toggle('is-active', scrollable && window.scrollY > 4)
       if (!scrollable) return
 
-      const railH = rail.clientHeight || window.innerHeight - 40
+      const railH = rail.clientHeight || viewH - 40
       const docH = doc.scrollHeight
-      const viewH = window.innerHeight
 
       const thumbH = Math.min(railH, Math.max(32, railH * (viewH / docH)))
       const progress = Math.min(1, Math.max(0, window.scrollY / total))

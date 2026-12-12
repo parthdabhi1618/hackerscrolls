@@ -61,12 +61,13 @@ Web Service. Pushes to `main` deploy automatically.
   `main.tsx` stamps the resolved theme before first paint so Auto never flashes. Light is warm
   paper with white-frosted glass; theme-aware rgb-triplet tokens retint every hover wash,
   scrim, glass panel, and shadow.
-- **Backdrops**: four photographic walls (mint *Silk*, *Magenta*, lavender *Dusk*, ember *Ember*)
-  plus a plain *Ink* option and a **user-uploadable custom image** (downscaled to WebP via
-  canvas, stored in IndexedDB — `src/lib/wallStore.ts`; default Silk). A fixed `WallBackdrop`
+- **Backdrops**: five photographic walls (mint *Silk*, *Magenta*, lavender *Dusk*, ember *Ember*,
+  *The View*) plus a plain *Ink* option and a **user-uploadable custom image** (downscaled to WebP via
+  canvas, stored in IndexedDB — `src/lib/wallStore.ts`; default *The View*). A fixed `WallBackdrop`
   layer renders the photo under a two-part scrim — a vertical grade plus a centered "reading
   well" — that keeps body text at AA contrast in the column while leaving wallpaper color at
-  the screen edges for the glass chrome to refract.
+  the screen edges for the glass chrome to refract. The fixed layers track the dynamic viewport
+  (`100dvh`) so they don't jump when the mobile browser toolbar collapses during scroll.
 - **Settings** (`/settings`): theme, show or hide feeds, reorder them by drag and drop, choose
   the default feed, and pick (or upload) the backdrop. Preferences live in `localStorage`
   (`hackerscrolls.prefs.v1`), the uploaded image in IndexedDB; no accounts, no server profile.
@@ -95,11 +96,10 @@ Web Service. Pushes to `main` deploy automatically.
 ├── render.yaml             Render Blueprint (Web Service: build + start command)
 ├── server.mjs              dependency-free production static server for dist/
 ├── public/                 static files served as-is (favicon)
-├── walls/                  full-resolution source photos for the backdrops
 └── src/
     ├── main.tsx / App.tsx  bootstrap + router/layout
     ├── types.ts            shared TypeScript types
-    ├── assets/walls/       optimized WebP backdrops used by the app
+    ├── assets/walls/       optimized wall images used by the app (WebP, plus the default The View as JPEG)
     ├── lib/                HN API client (fetch + bounded-concurrency pool), HTML
     │                       sanitizer (DOMPurify), image downscaling, custom-wall
     │                       IndexedDB store, formatting, prefs storage

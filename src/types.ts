@@ -35,7 +35,7 @@ export interface HNItem {
   dead?: boolean
 }
 
-export type WallId = 'w1' | 'w2' | 'w3' | 'w4' | 'custom' | 'plain'
+export type WallId = 'w1' | 'w2' | 'w3' | 'w4' | 'w5' | 'custom' | 'plain'
 export type ThemeMode = 'auto' | 'light' | 'dark'
 
 export interface Prefs {
