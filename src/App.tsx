@@ -1,5 +1,5 @@
-import { lazy, Suspense, useEffect, useState } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { lazy, Suspense, useEffect, useLayoutEffect, useState } from 'react'
+import { Navigate, Route, Routes, useLocation } from 'react-router-dom'
 import { TopNav } from './components/TopNav'
 import { ScrollRail } from './components/ScrollRail'
 import { FeedPage } from './pages/FeedPage'
@@ -17,6 +17,25 @@ const SettingsPage = lazy(() =>
 const BackToTop = lazy(() =>
   import('./components/BackToTop').then((module) => ({ default: module.BackToTop })),
 )
+
+/**
+ * Open every page at the top. Without this, navigating (e.g. feed -> story)
+ * kept the previous page's scroll position, so stories opened mid-page.
+ * Returning to a feed still restores its saved position afterwards via
+ * `useFeedScroll`, which runs once that feed's stories are ready.
+ */
+function ScrollToTop() {
+  const { pathname } = useLocation()
+
+  useLayoutEffect(() => {
+    if ('scrollRestoration' in window.history) {
+      window.history.scrollRestoration = 'manual'
+    }
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
 
 function DefaultFeedRedirect() {
   const { prefs } = usePrefs()
@@ -61,7 +80,12 @@ function SettingsFallback() {
     <div className="settings-wrap" role="status" aria-label="Loading settings">
       <div className="skeleton skeleton-title" style={{ width: '32%', height: 30 }} />
       <div className="skeleton skeleton-meta" style={{ width: '64%', marginTop: 18 }} />
-      <div className="settings-panel-skeleton" />
+      {[0, 1, 2].map((index) => (
+        <div className="settings-skeleton-section" key={index} aria-hidden="true">
+          <div className="skeleton skeleton-section-title" />
+          <div className="skeleton skeleton-control" />
+        </div>
+      ))}
     </div>
   )
 }
@@ -75,6 +99,7 @@ export function App() {
     <div className={photo ? 'app-shell has-wall' : 'app-shell'}>
       <WallBackdrop />
       <div className="app-backdrop" aria-hidden="true" />
+      <ScrollToTop />
       <TopNav />
       <main className="page" id="main">
         <Routes>

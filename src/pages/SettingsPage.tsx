@@ -207,7 +207,7 @@ function PrefsBody() {
             </label>
           ))}
         </div>
-        <p className="prefs-note">Changes apply immediately and are kept on this device.</p>
+        <p className="prefs-note">The feed that opens first when you visit HackerScrolls.</p>
       </section>
 
       <section className="pref-section">
@@ -254,9 +254,11 @@ function PrefsBody() {
         />
       </section>
 
-      <button className="btn btn-ghost prefs-reset" onClick={() => updatePrefs(() => ({ ...DEFAULT_PREFS }))}>
-        Restore defaults
-      </button>
+      <div className="prefs-reset-row">
+        <button className="btn btn-ghost" onClick={() => updatePrefs(() => ({ ...DEFAULT_PREFS }))}>
+          Restore defaults
+        </button>
+      </div>
     </>
   )
 }
@@ -265,51 +267,40 @@ function WallTile({
   wallId,
   name,
   thumb,
-  disabled = false,
-  dashed = false,
-  title,
 }: {
   wallId: WallId
   name: string
   thumb?: string
-  disabled?: boolean
-  dashed?: boolean
-  title?: string
 }) {
   const { prefs, updatePrefs } = usePrefs()
   return (
-    <label
-      className={`wall-option${disabled ? ' is-disabled' : ''}`}
-      title={title ?? name}
-    >
+    <label className="wall-option" title={name}>
       <input
         type="radio"
         name="wall"
         value={wallId}
-        disabled={disabled}
         checked={prefs.wall === wallId}
         onChange={() => updatePrefs((current) => ({ ...current, wall: wallId as WallId }))}
       />
       <span
-        className={`wall-thumb${thumb ? '' : ' wall-thumb-plain'}${dashed ? ' wall-thumb-dashed' : ''}`}
+        className={`wall-thumb${thumb ? '' : ' wall-thumb-plain'}`}
         style={thumb ? { backgroundImage: `url(${thumb})` } : undefined}
         aria-hidden="true"
-      >
-        {dashed ? <span className="wall-thumb-plus">+</span> : null}
-      </span>
+      />
       <span className="wall-option-name">{name}</span>
     </label>
   )
 }
 
-/** Settings — a lightweight control panel. */
+/** Settings — plain sections on the page, like the feed and story pages (no sheet). */
 export function SettingsPage() {
   return (
     <section className="settings-wrap" aria-label="Settings">
       <h1 className="settings-h1">Settings</h1>
-      <section className="pref-section settings-panel">
-        <PrefsBody />
-      </section>
+      <p className="settings-intro">
+        Choose your theme, feeds, and backdrop. Changes apply immediately and are kept on this device.
+      </p>
+      <PrefsBody />
     </section>
   )
 }
