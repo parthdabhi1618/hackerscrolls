@@ -14,6 +14,8 @@
   --dim: #b6bac1;
   --faint: #82878f;
   --ghost: #42474f;
+  /* rank numerals: faint, but a touch brighter so they stay legible */
+  --rank: #8d929b;
 
   /* brand — HN heritage ember, used sparingly */
   --ember: #ff6d2e;
@@ -76,6 +78,8 @@
   --dim: #55584e;
   --faint: #7c7869;
   --ghost: #c9c5b6;
+  /* rank numerals: faint, but a touch darker so they stay legible */
+  --rank: #6b6759;
   --link: #35619e;
 
   --glass-border: rgba(255, 255, 255, 0.62);

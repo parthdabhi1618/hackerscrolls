@@ -425,12 +425,21 @@ a {
 .rank {
   font-family: var(--serif);
   font-size: 21px;
-  font-weight: 420;
+  font-weight: 460;
   line-height: 1.35;
-  color: var(--ghost);
+  color: var(--rank);
   text-align: right;
   font-variant-numeric: lining-nums;
   user-select: none;
+  transition: color var(--speed) var(--ease-out);
+}
+
+.story-row:hover .rank {
+  color: var(--dim);
+}
+
+.story-row-body {
+  min-width: 0;
 }
 
 .story-title {
@@ -741,15 +750,79 @@ a {
   padding: 0;
 }
 
-.comment-list .comment-list {
+/* Replies: nested under their parent, indented by the parent's left
+   connector. The indent accumulates level by level via `.comment`. */
+.comment-list--nested {
   padding-left: 0;
-  margin-top: 14px;
+  margin-top: 10px;
+  min-width: 0;
 }
 
 .comment {
-  padding-left: 16px;
+  position: relative;
+  padding-left: 20px;
   margin-top: 14px;
   border-left: 1px solid var(--line-strong);
+  transition: border-color var(--speed) var(--ease-out);
+}
+
+.comment:hover {
+  border-left-color: rgba(var(--paper-rgb) / 0.26);
+}
+
+/* Very deep replies stop widening the indent so the text column survives. */
+.comment--deep {
+  padding-left: 4px;
+  border-left-color: var(--line);
+}
+
+.comment--deep:hover {
+  border-left-color: var(--line-strong);
+}
+
+.comment--loading {
+  opacity: 0.75;
+}
+
+.comment-skeleton-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+
+.skeleton-author {
+  height: 11px;
+  width: 92px;
+  border-radius: var(--r-pill);
+}
+
+.skeleton-time {
+  height: 10px;
+  width: 46px;
+  border-radius: var(--r-pill);
+}
+
+.skeleton-line {
+  display: block;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 6px;
+}
+
+.skeleton--static {
+  animation: none;
+}
+
+@keyframes comment-in {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .comment-head {
@@ -767,7 +840,7 @@ a {
   width: 20px;
   height: 20px;
   margin-left: -21px;
-  color: var(--ghost);
+  color: var(--faint);
   transition: color var(--speed) var(--ease-out);
 }
 
@@ -777,7 +850,7 @@ a {
 
 .collapse .glyph {
   display: block;
-  font-size: 11px;
+  font-size: 22px;
   line-height: 1;
   transition: transform var(--speed) var(--ease-out);
 }
@@ -808,6 +881,13 @@ a {
 
 .comment-body {
   margin-top: 8px;
+  animation: comment-in 220ms var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .comment-body {
+    animation: none;
+  }
 }
 
 .comment-thread-action {
@@ -815,8 +895,8 @@ a {
   align-items: center;
   gap: 7px;
   margin-top: 9px;
-  margin-left: -18px;
-  padding: 4px 10px 4px 21px;
+  margin-left: -20px;
+  padding: 4px 10px 4px 22px;
   border-radius: var(--r-pill);
   font-size: 13px;
   font-weight: 500;
@@ -830,7 +910,8 @@ a {
 }
 
 .comment-thread-action .glyph {
-  font-size: 10px;
+  font-size: 20px;
+  line-height: 1;
   transition: transform var(--speed) var(--ease-out);
 }
 
@@ -1083,6 +1164,22 @@ a {
   -webkit-backdrop-filter: blur(18px) saturate(1.25);
   backdrop-filter: blur(18px) saturate(1.25);
   box-shadow: inset 0 1px 0 var(--glass-highlight), 0 18px 50px rgb(var(--shadow-rgb) / 0.42);
+}
+
+.settings-panel-skeleton {
+  height: 320px;
+  margin-top: 22px;
+  border-radius: var(--r-panel);
+  border: 1px solid var(--line);
+  background: linear-gradient(100deg, var(--ink-1) 40%, var(--ink-3) 50%, var(--ink-1) 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.4s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .settings-panel-skeleton {
+    animation: none;
+  }
 }
 
 .settings-glass-inner {

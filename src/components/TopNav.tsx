@@ -2,10 +2,12 @@ import { Link, NavLink, useNavigate } from 'react-router-dom'
 import type { FeedId } from '../types'
 import { feedDef } from '../types'
 import { usePrefs } from '../hooks/PrefsContext'
+import { usePrefetchFeed } from '../hooks/useFeedStories'
 
 export function TopNav() {
   const { prefs } = usePrefs()
   const navigate = useNavigate()
+  const prefetchFeed = usePrefetchFeed()
 
   const visible = prefs.order.filter((id) => !prefs.hidden.includes(id))
 
@@ -25,6 +27,8 @@ export function TopNav() {
               <NavLink
                 to={`/feed/${feedId}`}
                 className={({ isActive }) => `nav-tab${isActive ? ' active' : ''}`}
+                onPointerEnter={() => prefetchFeed(feedId)}
+                onFocus={() => prefetchFeed(feedId)}
               >
                 {feedDef(feedId).label}
                 <span className="dot" aria-hidden="true" />

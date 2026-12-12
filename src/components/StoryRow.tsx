@@ -1,28 +1,42 @@
+import { memo, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import type { HNItem } from '../types'
 import { ageStamp, domainOf, formatCount, timeFull } from '../lib/format'
 import { sanitizeHtml } from '../lib/html'
+import { usePrefetchItem } from '../hooks/useFeedStories'
 
 export interface StoryRowProps {
   rank: number
   item: HNItem
 }
 
-/** One ranked story row in the feed. Titles open the discussion; the domain opens the article. */
-export function StoryRow({ rank, item }: StoryRowProps) {
+/**
+ * One ranked story row in the feed. Titles open the discussion; the domain
+ * opens the article. Hovering or focusing the title warms the item cache so
+ * the story page opens without a loading skeleton.
+ */
+export const StoryRow = memo(function StoryRow({ rank, item }: StoryRowProps) {
   const isJob = item.type === 'job'
   const domain = domainOf(item.url)
   const excerpt = sanitizeHtml(item.text)
+  const prefetch = usePrefetchItem()
+
+  const warm = useCallback(() => prefetch(item.id), [prefetch, item.id])
 
   return (
     <li className="story-row">
       <div className="rank" aria-hidden="true">
         {rank}
       </div>
-      <div>
+      <div className="story-row-body">
         <h3 className="story-title">
           {/* HN titles can contain entities and rare tags — render sanitized HTML */}
-          <Link to={`/story/${item.id}`} dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.title) }} />
+          <Link
+            to={`/story/${item.id}`}
+            onPointerEnter={warm}
+            onFocus={warm}
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(item.title) }}
+          />
         </h3>
 
         {excerpt ? (
@@ -59,4 +73,4 @@ export function StoryRow({ rank, item }: StoryRowProps) {
       </div>
     </li>
   )
-}
+})

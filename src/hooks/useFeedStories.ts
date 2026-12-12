@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useQueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import type { FeedId } from '../types'
 import { fetchFeedIds, fetchItem, fetchItems } from '../lib/hn'
@@ -17,6 +17,40 @@ export function useCachedItem(id: number, enabled = true) {
     enabled,
     staleTime: STORY_STALE_MS,
   })
+}
+
+/**
+ * Warm the item cache for a story the reader is likely to open. Fired on
+ * hover/focus of a feed row so the story page paints with content already in
+ * hand instead of a skeleton.
+ */
+export function usePrefetchItem() {
+  const queryClient = useQueryClient()
+  return useCallback(
+    (id: number) => {
+      void queryClient.prefetchQuery({
+        queryKey: ['item', id],
+        queryFn: ({ signal }) => fetchItem(id, signal),
+        staleTime: STORY_STALE_MS,
+      })
+    },
+    [queryClient],
+  )
+}
+
+/** Warm a feed's ordered story IDs on nav hover, so switching feeds is instant. */
+export function usePrefetchFeed() {
+  const queryClient = useQueryClient()
+  return useCallback(
+    (feed: FeedId) => {
+      void queryClient.prefetchQuery({
+        queryKey: ['feed-ids', feed],
+        queryFn: ({ signal }) => fetchFeedIds(feed, signal),
+        staleTime: STORY_STALE_MS,
+      })
+    },
+    [queryClient],
+  )
 }
 
 /** Feed story IDs, cached briefly so pages of items can stream in after it. */
@@ -45,7 +79,9 @@ export function useFeedStories(feed: FeedId) {
       const start = pageParam as number
       const list = ids!
       const slice = list.slice(start, start + STORIES_PER_PAGE)
-      const items = await fetchItems(slice, 8, signal)
+      // One wave: fetch the whole page window in parallel (HTTP/2 friendly)
+      // instead of two sequential batches at a concurrency of 8.
+      const items = await fetchItems(slice, slice.length, signal)
       items.forEach((item) => {
         if (item) queryClient.setQueryData(['item', item.id], item)
       })
@@ -63,12 +99,15 @@ export function useFeedStories(feed: FeedId) {
     retry: 1,
   })
 
-  const stories: HNItem[] = []
-  for (const page of storiesQuery.data?.pages ?? []) {
-    for (const item of page) {
-      if (item && !item.deleted && !item.dead) stories.push(item)
+  const stories = useMemo(() => {
+    const out: HNItem[] = []
+    for (const page of storiesQuery.data?.pages ?? []) {
+      for (const item of page) {
+        if (item && !item.deleted && !item.dead) out.push(item)
+      }
     }
-  }
+    return out
+  }, [storiesQuery.data])
 
   return { idsQuery, storiesQuery, stories, hasIdsById: Array.isArray(ids) }
 }

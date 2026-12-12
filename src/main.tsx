@@ -21,7 +21,10 @@ const queryClient = new QueryClient({
     queries: {
       retry: 1,
       refetchOnWindowFocus: false,
+      refetchOnReconnect: false,
       staleTime: 60_000,
+      // Keep primed stories/comments around so back-navigation is instant.
+      gcTime: 30 * 60_000,
     },
   },
 })
