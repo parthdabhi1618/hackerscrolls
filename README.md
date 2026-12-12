@@ -96,8 +96,6 @@ Web Service. Pushes to `main` deploy automatically.
 ├── server.mjs              dependency-free production static server for dist/
 ├── public/                 static files served as-is (favicon)
 ├── walls/                  full-resolution source photos for the backdrops
-├── .agents/                optional local AI-agent skills (dev tooling only)
-├── skills-lock.json        lockfile for those agent skills
 └── src/
     ├── main.tsx / App.tsx  bootstrap + router/layout
     ├── types.ts            shared TypeScript types
