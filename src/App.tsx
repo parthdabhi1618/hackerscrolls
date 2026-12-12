@@ -19,10 +19,10 @@ const BackToTop = lazy(() =>
 )
 
 /**
- * Open every page at the top. Without this, navigating (e.g. feed -> story)
- * kept the previous page's scroll position, so stories opened mid-page.
- * Returning to a feed still restores its saved position afterwards via
- * `useFeedScroll`, which runs once that feed's stories are ready.
+ * Open every page at the top. Without this, navigating (e.g. feed -> story,
+ * or switching feeds) kept the previous page's scroll position, so pages
+ * opened mid-page. Returning to a feed via back/forward still restores its
+ * saved position afterwards via `useFeedScroll`.
  */
 function ScrollToTop() {
   const { pathname } = useLocation()

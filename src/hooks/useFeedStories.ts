@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useQueryClient, useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { useNavigationType } from 'react-router-dom'
 import type { FeedId } from '../types'
 import { fetchFeedIds, fetchItem, fetchItems } from '../lib/hn'
 import type { HNItem } from '../types'
@@ -152,12 +153,16 @@ export function useInfiniteLoader(
 }
 
 /**
- * Preserve scroll position per feed across feed ↔ story navigation.
- * Saves continuously (debounced) because the feed's DOM is torn down
- * during route changes, which clamps window scroll before cleanup runs.
+ * Preserve scroll position per feed when returning via back/forward
+ * (e.g. feed -> story -> back). Switching feeds via the nav tabs is a
+ * PUSH and must open at the top, so the saved position is only restored
+ * for POP navigations. Saves continuously (debounced) because the feed's
+ * DOM is torn down during route changes, which clamps window scroll
+ * before cleanup runs.
  */
 export function useFeedScroll(feed: FeedId, readyToRestore: boolean) {
   const restoredRef = useRef<FeedId | null>(null)
+  const navigationType = useNavigationType()
 
   useEffect(() => {
     const key = `hn.scroll.${feed}`
@@ -185,6 +190,7 @@ export function useFeedScroll(feed: FeedId, readyToRestore: boolean) {
   useEffect(() => {
     if (!readyToRestore || restoredRef.current === feed) return
     restoredRef.current = feed
+    if (navigationType !== 'POP') return
     let y = 0
     try {
       y = parseInt(sessionStorage.getItem(`hn.scroll.${feed}`) ?? '0', 10) || 0
@@ -197,7 +203,7 @@ export function useFeedScroll(feed: FeedId, readyToRestore: boolean) {
         window.scrollTo(0, y)
       })
     }
-  }, [feed, readyToRestore])
+  }, [feed, readyToRestore, navigationType])
 }
 
 /** Shared retry handler that refetches both identifiers and first page. */
